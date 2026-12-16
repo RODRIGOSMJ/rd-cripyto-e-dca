@@ -166,7 +166,7 @@ export const PortfolioAllocationView: React.FC<PortfolioAllocationViewProps> = (
 
   if (state.goals.length === 0) {
     return (
-      <section className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-8 text-center space-y-3">
+      <section className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-8 text-center space-y-3">
         <p className="text-sm text-slate-300">
           Adicione pelo menos uma criptomoeda para visualizar a divisão percentual da sua carteira.
         </p>
@@ -328,7 +328,7 @@ export const PortfolioAllocationView: React.FC<PortfolioAllocationViewProps> = (
   };
 
   return (
-    <section className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5 sm:p-6 space-y-5">
+    <section className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5 sm:p-6 space-y-5">
       {/* Cabeçalho e Controles */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-red-950/60 pb-4">
         <div>
@@ -356,7 +356,7 @@ export const PortfolioAllocationView: React.FC<PortfolioAllocationViewProps> = (
               onClick={() => setBasis('CURRENT')}
               className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                 basis === 'CURRENT'
-                  ? 'bg-[#D91E2A] text-white'
+                  ? 'bg-red-600 text-white'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -367,7 +367,7 @@ export const PortfolioAllocationView: React.FC<PortfolioAllocationViewProps> = (
               onClick={() => setBasis('TARGET')}
               className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                 basis === 'TARGET'
-                  ? 'bg-[#D91E2A] text-white'
+                  ? 'bg-red-600 text-white'
                   : 'text-slate-400 hover:text-white'
               }`}
             >

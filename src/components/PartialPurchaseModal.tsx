@@ -188,9 +188,9 @@ export const PartialPurchaseModal: React.FC<PartialPurchaseModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl bg-[#120b0e] border border-red-900/50 shadow-2xl shadow-black/80 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-lg rounded-2xl bg-[var(--rg-surface)] border border-red-900/50 shadow-2xl shadow-black/80 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Cabeçalho */}
-        <div className="px-4 py-3 border-b border-red-950/70 bg-gradient-to-r from-[#240910] via-[#150b0e] to-[#120b0e] flex items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-red-950/70 bg-gradient-to-r from-[var(--rg-surface-2)] via-[var(--rg-surface)] to-[var(--rg-surface)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <CryptoLogo symbol={goal.symbol} color={goal.color} size={30} />
             <div className="min-w-0">
@@ -300,7 +300,7 @@ export const PartialPurchaseModal: React.FC<PartialPurchaseModalProps> = ({
           </div>
 
           {/* Formulário: Adicionar Novo Lote Parcial */}
-          <form onSubmit={handleSubmit} noValidate className="rounded-xl bg-[#180d11] border border-red-900/40 p-3.5 space-y-3">
+          <form onSubmit={handleSubmit} noValidate className="rounded-xl bg-[var(--rg-surface)] border border-red-900/40 p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-[10px]">
                 <button
@@ -369,7 +369,7 @@ export const PartialPurchaseModal: React.FC<PartialPurchaseModalProps> = ({
                       setQtyStr(e.target.value);
                     }}
                     placeholder={`Ex: ${formatEditableNumber(row.plannedQty * 0.5) || '200'}`}
-                    className="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 focus:border-[#E11D2E] px-2.5 text-xs font-mono font-bold text-white focus:outline-none"
+                    className="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 focus:border-red-600 px-2.5 text-xs font-mono font-bold text-white focus:outline-none"
                   />
                 </div>
               ) : (
@@ -387,7 +387,7 @@ export const PartialPurchaseModal: React.FC<PartialPurchaseModalProps> = ({
                       setSpentStr(e.target.value);
                     }}
                     placeholder={currency === 'BRL' ? 'Ex: 250,00' : 'Ex: 50.00'}
-                    className="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 focus:border-[#E11D2E] px-2.5 text-xs font-mono font-bold text-white focus:outline-none"
+                    className="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 focus:border-red-600 px-2.5 text-xs font-mono font-bold text-white focus:outline-none"
                   />
                 </div>
               )}
@@ -418,7 +418,7 @@ export const PartialPurchaseModal: React.FC<PartialPurchaseModalProps> = ({
                     setPriceStr(e.target.value);
                   }}
                   placeholder={formatEditableNumber(livePriceDisplay) || '0.00'}
-                  className="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 focus:border-[#E11D2E] px-2.5 text-xs font-mono font-bold text-white focus:outline-none"
+                  className="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 focus:border-red-600 px-2.5 text-xs font-mono font-bold text-white focus:outline-none"
                 />
               </div>
             </div>

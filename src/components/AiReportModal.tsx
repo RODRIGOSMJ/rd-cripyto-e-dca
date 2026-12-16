@@ -20,30 +20,52 @@ import {
 import { downloadAiPortfolioPDF } from '../utils/pdfReport';
 import { formatBRL, formatUSDT } from '../utils/calculations';
 import { CryptoLogo } from './CryptoLogo';
+import { RealtimeSentimentSummary } from '../utils/fearGreedService';
+import { generateLocalPortfolioReport } from '../services/localAnalysis';
+import { PlanId, isFeatureUnlocked } from '../config/plans';
 
 interface AiReportModalProps {
   isOpen: boolean;
   state: AppState;
   onClose: () => void;
   onNotify: (msg: string, type?: 'success' | 'error' | 'info') => void;
+  /** Plano atual: o download em PDF é função Premium. */
+  currentPlan: PlanId;
+  /** Chamado quando o PDF está bloqueado pelo plano (abre o modal de planos). */
+  onLockedPdf: () => void;
+  /** Termômetro de medo/ganância atual, para incluir na análise e no PDF. */
+  sentiment?: RealtimeSentimentSummary | null;
 }
 
 export const AiReportModal: React.FC<AiReportModalProps> = ({
   isOpen,
   state,
   onClose,
-  onNotify
+  onNotify,
+  currentPlan,
+  onLockedPdf,
+  sentiment
 }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GenerateAiReportResult | null>(null);
   const [exportingPdf, setExportingPdf] = useState(false);
 
+  const fearGreed = sentiment
+    ? {
+        score: sentiment.realtimeScore,
+        label: sentiment.realtimeLabel,
+        yesterdayScore: sentiment.yesterdayScore,
+        weekAgoScore: sentiment.weekAgoScore
+      }
+    : null;
+
   const runGeneration = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchAiPortfolioReport(state);
+      // Tenta a IA do servidor; sem servidor, cai para a análise local completa.
+      const data = await fetchAiPortfolioReport(state, fearGreed);
       setResult(data);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao gerar relatório com IA.';
@@ -67,9 +89,13 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
   if (!isOpen) return null;
 
   const handleDownloadPDF = () => {
+    if (!isFeatureUnlocked('relatorio-pdf', currentPlan)) {
+      onLockedPdf();
+      return;
+    }
     if (!result) return;
     setExportingPdf(true);
-    const ok = downloadAiPortfolioPDF(result.snapshot, result.report, result.generatedAt);
+    const ok = downloadAiPortfolioPDF(result.snapshot, result.report, result.generatedAt, { fearGreed, reportSource: result.reportSource });
     setExportingPdf(false);
     if (ok) {
       onNotify('Relatório completo em PDF baixado com sucesso!', 'success');
@@ -79,12 +105,21 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
   };
 
   const handleDownloadDataOnlyPDF = () => {
+    if (!isFeatureUnlocked('relatorio-pdf', currentPlan)) {
+      onLockedPdf();
+      return;
+    }
     setExportingPdf(true);
     const snapshot = buildPortfolioReportSnapshot(state);
-    const ok = downloadAiPortfolioPDF(snapshot, null, new Date().toISOString());
+    const ok = downloadAiPortfolioPDF(
+      snapshot,
+      generateLocalPortfolioReport(snapshot, fearGreed),
+      new Date().toISOString(),
+      { fearGreed, reportSource: 'local' }
+    );
     setExportingPdf(false);
     if (ok) {
-      onNotify('PDF completo com todos os dados da carteira baixado!', 'success');
+      onNotify('PDF completo com gráficos, valores e análise baixado!', 'success');
     } else {
       onNotify('Não foi possível gerar o arquivo PDF.', 'error');
     }
@@ -103,21 +138,21 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
       aria-modal="true"
       aria-labelledby="ai-report-modal-title"
     >
-      <div className="bg-[#120b0e] border border-red-950/80 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl shadow-red-950/60">
+      <div className="bg-[var(--rg-surface)] border border-red-950/80 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl shadow-red-950/60">
         <div className="h-[3px] w-full spfc-tricolor-stripe shrink-0" aria-hidden="true" />
 
         {/* Cabeçalho fixo */}
-        <div className="px-5 py-3.5 border-b border-red-950/60 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#160a0e]">
+        <div className="px-5 py-3.5 border-b border-red-950/60 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[var(--rg-surface)]">
           <div className="flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-xl spfc-gradient-btn ring-1 ring-white/20 flex items-center justify-center text-white shrink-0">
               <Sparkles className="w-4 h-4" />
             </span>
             <div>
               <h2 id="ai-report-modal-title" className="text-sm sm:text-base font-extrabold text-white">
-                Relatório Completo de Inteligência Artificial
+                Análise Completa da Carteira
               </h2>
               <p className="text-[11px] text-slate-400">
-                Análise integral da carteira DCA, cotações ao vivo, câmbio e aposentadoria · Pronto para PDF
+                Gráficos, valores, metas, aposentadoria e diagnóstico · Pronto para PDF
               </p>
             </div>
           </div>
@@ -163,7 +198,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
               <div className="w-12 h-12 rounded-2xl spfc-gradient-btn flex items-center justify-center shadow-lg shadow-red-950/60">
                 <Loader2 className="w-6 h-6 text-white animate-spin" />
               </div>
-              <div className="text-sm font-bold text-white">Analisando toda a sua carteira com IA...</div>
+              <div className="text-sm font-bold text-white">Analisando toda a sua carteira...</div>
               <p className="text-xs text-slate-400 max-w-md">
                 Consolidando suas metas cripto, histórico mensal DCA, preços em tempo real, câmbio USDT/BRL e metas de aposentadoria para montar o relatório completo.
               </p>
@@ -173,7 +208,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
           {!loading && error && (
             <div className="p-5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-center space-y-3">
               <AlertTriangle className="w-8 h-8 text-rose-400 mx-auto" />
-              <div className="text-sm font-bold text-white">Não foi possível gerar a análise da IA agora</div>
+              <div className="text-sm font-bold text-white">Não foi possível gerar a análise agora</div>
               <p className="text-xs text-rose-200 max-w-md mx-auto leading-relaxed">{error}</p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button
@@ -182,7 +217,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl spfc-gradient-btn text-white text-xs font-bold"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Tentar IA Novamente</span>
+                  <span>Tentar Novamente</span>
                 </button>
                 <button
                   type="button"
@@ -191,7 +226,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-xs font-bold transition-colors"
                 >
                   <FileDown className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Baixar PDF dos Dados (sem IA)</span>
+                  <span>Baixar PDF Completo</span>
                 </button>
               </div>
             </div>
@@ -200,7 +235,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
           {!loading && !error && result && (
             <>
               {/* Score + Headline */}
-              <div className="p-4 rounded-xl bg-gradient-to-r from-[#23090f] via-[#150b0e] to-[#110a0d] border border-red-500/35 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="p-4 rounded-xl bg-gradient-to-r from-[var(--rg-surface-2)] via-[var(--rg-surface)] to-[var(--rg-surface)] border border-red-500/35 flex flex-col sm:flex-row sm:items-center gap-4">
                 <div
                   className={`px-4 py-2.5 rounded-xl border text-center shrink-0 min-w-[96px] ${scoreColor}`}
                 >
@@ -214,7 +249,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
                 </div>
                 <div className="space-y-1">
                   <div className="text-[11px] font-semibold text-red-300 uppercase tracking-wider">
-                    Diagnóstico Executivo · {new Date(result.generatedAt).toLocaleString('pt-BR')}
+                    Diagnóstico Executivo · {new Date(result.generatedAt).toLocaleString('pt-BR')} · {result.reportSource === 'ai' ? 'Gerado com IA no servidor' : 'Análise gerada no aparelho'}
                   </div>
                   <h3 className="text-base font-extrabold text-white leading-snug">
                     {result.report.headline}
@@ -231,7 +266,7 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
               {/* Resumo Executivo */}
               <section className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-[#ff4d5a]" />
+                  <TrendingUp className="w-3.5 h-3.5 text-red-400" />
                   <span>Resumo Executivo</span>
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">
@@ -349,9 +384,9 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
 
         {/* Rodapé fixo com CTA PDF */}
         {result && !loading && (
-          <div className="px-5 py-3 border-t border-red-950/60 bg-[#160a0e] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="px-5 py-3 border-t border-red-950/60 bg-[var(--rg-surface)] flex flex-wrap items-center justify-between gap-2 shrink-0">
             <span className="text-[11px] text-slate-400">
-              O PDF inclui todas as tabelas de metas, cronograma mês a mês, conversor e a análise completa da IA.
+              O PDF inclui gráficos de distribuição e progresso, curva do DCA, aposentadoria, termômetro, tabelas, cronograma mês a mês e a análise completa.
             </span>
             <button
               type="button"

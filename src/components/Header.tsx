@@ -9,7 +9,9 @@ import {
   CloudOff,
   Loader2,
   LogOut,
-  Sparkles
+  Sparkles,
+  Bell,
+  Lock
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { AppState, CurrencyMode } from '../types';
@@ -17,6 +19,9 @@ import { SUPPORTED_CRYPTOS } from '../constants';
 import { formatBRL, formatMoney, formatUSDT, getEffectiveUsdtBrlRate } from '../utils/calculations';
 import { CryptoLogo } from './CryptoLogo';
 import { PWAInstallButton } from './PWAInstallButton';
+import { ThemeMenu } from './ThemeMenu';
+import { ThemeId } from '../config/themes';
+import { PlanId, isFeatureUnlocked } from '../config/plans';
 
 export type CloudSyncStatus = 'offline' | 'loading' | 'syncing' | 'saved' | 'error';
 
@@ -38,6 +43,10 @@ interface HeaderProps {
   onTickerClick: (symbol: string) => void;
   onOpenAiReport: () => void;
   onNotify?: (message: string) => void;
+  theme: ThemeId;
+  onSelectTheme: (theme: ThemeId) => void;
+  currentPlan: PlanId;
+  onOpenAlerts: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -57,7 +66,11 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenResetModal,
   onTickerClick,
   onOpenAiReport,
-  onNotify
+  onNotify,
+  theme,
+  onSelectTheme,
+  currentPlan,
+  onOpenAlerts
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cloudMenuOpen, setCloudMenuOpen] = useState(false);
@@ -97,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
     : null;
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-[#18070b]/95 via-[#0f090c]/95 to-[#18070b]/95 backdrop-blur-md border-b border-red-950/60">
+    <header className="sticky top-0 z-40 bg-gradient-to-r from-[var(--rg-surface-2)]/95 via-[var(--rg-surface)]/95 to-[var(--rg-surface-2)]/95 backdrop-blur-md border-b border-red-950/60">
       {/* Faixa Tricolor inspirada no São Paulo FC */}
       <div className="h-[3px] w-full spfc-tricolor-stripe" aria-hidden="true" />
 
@@ -108,7 +121,7 @@ export const Header: React.FC<HeaderProps> = ({
             RG
           </div>
           <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white whitespace-nowrap">
-            RG Crypto <span className="text-[#ff3b4a]">DCA</span>
+            RG Crypto <span className="text-red-500">DCA</span>
           </h1>
         </div>
 
@@ -121,7 +134,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ? `Fonte: ${state.priceSource} · 1 USDT = R$ ${fxRate.toFixed(4).replace('.', ',')} · Atualizado às ${lastSyncTime}`
                 : `Fonte: ${state.priceSource}`
             }
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#120a0d] border border-red-950/70 text-[11px] whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--rg-surface)] border border-red-950/70 text-[11px] whitespace-nowrap shrink-0"
           >
             <span className="relative flex h-2 w-2">
               <span
@@ -146,7 +159,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Seletor 3 Modos */}
           <div
-            className="inline-flex rounded-lg bg-[#120a0d] p-0.5 border border-red-950/70 shrink-0"
+            className="inline-flex rounded-lg bg-[var(--rg-surface)] p-0.5 border border-red-950/70 shrink-0"
             role="group"
             aria-label="Modo de exibição monetária"
           >
@@ -173,6 +186,9 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </div>
 
+          {/* Menu de cores do aplicativo */}
+          <ThemeMenu theme={theme} onSelectTheme={onSelectTheme} />
+
           {/* Botão Baixar App (PWA para Android, iOS, Windows, Mac e Linux) */}
           <PWAInstallButton onInstalledToast={onNotify} />
 
@@ -183,11 +199,18 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 disabled={!authReady}
                 onClick={onSignInGoogle}
-                title="Salvar dados na nuvem (Firebase)"
+                title={
+                  isFeatureUnlocked('sincronizacao-nuvem', currentPlan)
+                    ? 'Salvar dados na nuvem (Firebase)'
+                    : 'Sincronização na nuvem: disponível nos planos Básico e Premium'
+                }
                 aria-label="Salvar dados na nuvem (Firebase)"
-                className="p-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 transition-colors shrink-0 disabled:opacity-50"
+                className="relative p-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 transition-colors shrink-0 disabled:opacity-50"
               >
                 <Cloud className="w-3.5 h-3.5" />
+                {!isFeatureUnlocked('sincronizacao-nuvem', currentPlan) && (
+                  <Lock className="absolute -top-1 -right-1 w-3 h-3 text-amber-400" aria-hidden="true" />
+                )}
               </button>
             ) : (
               <>
@@ -284,7 +307,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-64 rounded-xl bg-[#140b0e] border border-red-950/80 shadow-2xl py-1.5 z-50 text-xs">
+              <div className="absolute right-0 mt-2 w-64 rounded-xl bg-[var(--rg-surface)] border border-red-950/80 shadow-2xl py-1.5 z-50 text-xs">
                 <button
                   type="button"
                   onClick={() => {
@@ -293,8 +316,31 @@ export const Header: React.FC<HeaderProps> = ({
                   }}
                   className="w-full text-left px-4 py-2.5 hover:bg-red-950/40 text-white font-bold flex items-center gap-2.5 whitespace-nowrap"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#ff4d5a] shrink-0" />
-                  <span>Relatório Completo IA + PDF</span>
+                  <Sparkles className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <span className="flex-1">Relatório Completo IA + PDF</span>
+                  {!isFeatureUnlocked('relatorio-ia', currentPlan) && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-amber-400">
+                      <Lock className="w-3 h-3" aria-hidden="true" />
+                      Premium
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenAlerts();
+                    setMenuOpen(false);
+                  }}
+                  className="w-full text-left px-4 py-2 hover:bg-slate-800 text-slate-200 flex items-center gap-2.5 whitespace-nowrap"
+                >
+                  <Bell className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="flex-1">Alertas de preço e de meta</span>
+                  {!isFeatureUnlocked('alertas-preco', currentPlan) && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-amber-400">
+                      <Lock className="w-3 h-3" aria-hidden="true" />
+                      Premium
+                    </span>
+                  )}
                 </button>
                 <div className="border-t border-slate-800 my-1" />
                 <button
@@ -376,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Ticker Compacto com Logos Oficiais */}
-      <div className="bg-[#0a0709]/85 border-t border-red-950/50 py-1.5 px-4 sm:px-6 overflow-x-auto">
+      <div className="bg-[var(--rg-surface)]/85 border-t border-red-950/50 py-1.5 px-4 sm:px-6 overflow-x-auto">
         <div className="max-w-7xl mx-auto flex items-center gap-2 text-[11px] whitespace-nowrap">
           {tickerAssets.map((asset) => {
             const pUSD = Number(state.pricesUSD[asset.symbol]) || 0;
@@ -389,8 +435,8 @@ export const Header: React.FC<HeaderProps> = ({
                 title={`${asset.name} (${asset.symbol})`}
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md transition-colors shrink-0 whitespace-nowrap ${
                   hasGoal
-                    ? 'bg-[#190d11]/90 border border-red-900/50 hover:border-[#E11D2E]/70'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-[#170c10]'
+                    ? 'bg-[var(--rg-surface-2)] border border-red-900/50 hover:border-red-600/70'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-[var(--rg-surface)]'
                 }`}
               >
                 <CryptoLogo symbol={asset.symbol} color={asset.color} size={16} />

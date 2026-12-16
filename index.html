@@ -10,6 +10,15 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#18070b" />
+    <script>
+      // Aplica a cor salva (menu de cores) antes de pintar a página.
+      try {
+        var rgTheme = localStorage.getItem('rg-theme');
+        if (['vermelho', 'verde', 'azul', 'roxo', 'grafite'].indexOf(rgTheme) !== -1) {
+          document.documentElement.dataset.theme = rgTheme;
+        }
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

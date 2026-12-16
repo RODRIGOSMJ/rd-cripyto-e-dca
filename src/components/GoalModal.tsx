@@ -151,7 +151,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#120b0e] border border-red-950/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl shadow-red-950/40 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div className="bg-[var(--rg-surface)] border border-red-950/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl shadow-red-950/40 space-y-5 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-red-950/60 pb-3">
           <div className="flex items-center gap-2.5">
             <CryptoLogo symbol={previewSym} size={26} />
@@ -172,7 +172,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
               <select
                 value={selectedAsset}
                 onChange={(e) => handleAssetChange(e.target.value)}
-                className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#E11D2E]"
+                className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-600"
               >
                 {SUPPORTED_CRYPTOS.map((c) => (
                   <option key={c.symbol} value={c.symbol}>

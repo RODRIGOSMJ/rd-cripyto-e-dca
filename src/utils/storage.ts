@@ -198,3 +198,4 @@ export function saveState(state: AppState): void {
     console.warn('Aviso ao persistir estado:', err);
   }
 }
+

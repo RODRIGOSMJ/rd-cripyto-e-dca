@@ -50,7 +50,7 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Calculadora Bidirecional */}
-      <div className="lg:col-span-7 rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5 sm:p-6 space-y-5">
+      <div className="lg:col-span-7 rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-red-950/60 pb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-white">Conversor Avançado USDT ↔ BRL</h2>
@@ -62,9 +62,9 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
           <button
             type="button"
             onClick={onToggleDirection}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#D91E2A]/15 hover:bg-[#D91E2A]/25 border border-[#E11D2E]/40 text-xs font-bold text-red-200 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-600/40 text-xs font-bold text-red-200 transition-colors whitespace-nowrap shrink-0"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[#ff4d5a]" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-red-400" />
             <span>{isBrlToUsdt ? 'Modo: BRL → USDT' : 'Modo: USDT → BRL'}</span>
           </button>
         </div>
@@ -239,7 +239,7 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
       </div>
 
       {/* Resumo Efetivo & Lançamento Direto */}
-      <div className="lg:col-span-5 rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5 sm:p-6 space-y-4">
+      <div className="lg:col-span-5 rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5 sm:p-6 space-y-4">
         <h3 className="text-sm font-bold text-slate-300">Resumo Efetivo &amp; Poder de Compra</h3>
 
         <div className="space-y-2 text-xs sm:text-sm tabular-nums">

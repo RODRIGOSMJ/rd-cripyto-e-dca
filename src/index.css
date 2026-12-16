@@ -1,13 +1,147 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ===== Temas de cor (menu de cores no cabeçalho) =====
+   Cada tema remapeia a paleta red-* do Tailwind (cor de destaque do app)
+   e as superfícies escuras. rose-* (perigo/negativo), emerald (positivo)
+   e as cores das moedas/gráficos não mudam. Escolha salva em 'rg-theme'. */
+
+:root,
+html[data-theme='vermelho'] {
+  --rg-accent: #d91e2a;
+  --rg-accent-strong: #e11d2e;
+  --rg-accent-dark: #8f0d18;
+  --rg-accent-soft: #ff4d5a;
+  --rg-glow: rgba(217, 30, 42, 0.30);
+  --rg-glow-soft: rgba(145, 14, 24, 0.12);
+  --rg-surface: #120b0e;
+  --rg-surface-2: #1b0e12;
+  --rg-bg-top: #16070a;
+  --rg-bg-mid: #0c080b;
+  --rg-bg: #09080b;
+  --rg-scrollbar-track: #0e090b;
+  --rg-scrollbar-thumb: #4b1820;
+  --rg-skeleton-a: #171016;
+  --rg-skeleton-b: #241219;
+}
+
+html[data-theme='verde'] {
+  --color-red-200: oklch(90.5% 0.093 164.15);
+  --color-red-300: oklch(84.5% 0.143 164.978);
+  --color-red-400: oklch(76.5% 0.177 163.223);
+  --color-red-500: oklch(69.6% 0.17 162.48);
+  --color-red-600: oklch(59.6% 0.145 163.225);
+  --color-red-700: oklch(50.8% 0.118 165.612);
+  --color-red-800: oklch(43.2% 0.095 166.913);
+  --color-red-900: oklch(37.8% 0.077 168.94);
+  --color-red-950: oklch(26.2% 0.051 172.552);
+  --rg-accent: #059669;
+  --rg-accent-strong: #10b981;
+  --rg-accent-dark: #065f46;
+  --rg-accent-soft: #34d399;
+  --rg-glow: rgba(16, 185, 129, 0.28);
+  --rg-glow-soft: rgba(6, 95, 70, 0.12);
+  --rg-surface: #0a120d;
+  --rg-surface-2: #0e1a12;
+  --rg-bg-top: #06150e;
+  --rg-bg-mid: #080d0a;
+  --rg-bg: #070a08;
+  --rg-scrollbar-track: #090f0b;
+  --rg-scrollbar-thumb: #14402e;
+  --rg-skeleton-a: #0e1712;
+  --rg-skeleton-b: #14241b;
+}
+
+html[data-theme='azul'] {
+  --color-red-200: oklch(88.2% 0.059 254.128);
+  --color-red-300: oklch(80.9% 0.105 251.813);
+  --color-red-400: oklch(70.7% 0.165 254.624);
+  --color-red-500: oklch(62.3% 0.214 259.815);
+  --color-red-600: oklch(54.6% 0.245 262.881);
+  --color-red-700: oklch(48.8% 0.243 264.376);
+  --color-red-800: oklch(42.4% 0.199 265.638);
+  --color-red-900: oklch(37.9% 0.146 265.522);
+  --color-red-950: oklch(28.2% 0.091 267.935);
+  --rg-accent: #2563eb;
+  --rg-accent-strong: #3b82f6;
+  --rg-accent-dark: #1e3a8a;
+  --rg-accent-soft: #60a5fa;
+  --rg-glow: rgba(59, 130, 246, 0.28);
+  --rg-glow-soft: rgba(30, 58, 138, 0.14);
+  --rg-surface: #0a0f1a;
+  --rg-surface-2: #0e1626;
+  --rg-bg-top: #060f22;
+  --rg-bg-mid: #080b12;
+  --rg-bg: #07090f;
+  --rg-scrollbar-track: #090d16;
+  --rg-scrollbar-thumb: #1b2c4d;
+  --rg-skeleton-a: #0d1320;
+  --rg-skeleton-b: #14203a;
+}
+
+html[data-theme='roxo'] {
+  --color-red-200: oklch(89.4% 0.057 293.283);
+  --color-red-300: oklch(81.1% 0.111 293.571);
+  --color-red-400: oklch(70.2% 0.183 293.541);
+  --color-red-500: oklch(60.6% 0.25 292.717);
+  --color-red-600: oklch(54.1% 0.281 293.009);
+  --color-red-700: oklch(49.1% 0.27 292.581);
+  --color-red-800: oklch(43.2% 0.232 292.759);
+  --color-red-900: oklch(38% 0.189 293.745);
+  --color-red-950: oklch(28.3% 0.141 291.089);
+  --rg-accent: #7c3aed;
+  --rg-accent-strong: #8b5cf6;
+  --rg-accent-dark: #4c1d95;
+  --rg-accent-soft: #a78bfa;
+  --rg-glow: rgba(139, 92, 246, 0.30);
+  --rg-glow-soft: rgba(76, 29, 149, 0.14);
+  --rg-surface: #120a1a;
+  --rg-surface-2: #1a0f26;
+  --rg-bg-top: #150722;
+  --rg-bg-mid: #0d0812;
+  --rg-bg: #0a070f;
+  --rg-scrollbar-track: #0e0916;
+  --rg-scrollbar-thumb: #2e1a4d;
+  --rg-skeleton-a: #150e20;
+  --rg-skeleton-b: #201438;
+}
+
+html[data-theme='grafite'] {
+  --color-red-200: oklch(92% 0.004 286.32);
+  --color-red-300: oklch(87.1% 0.006 286.286);
+  --color-red-400: oklch(70.5% 0.015 286.067);
+  --color-red-500: oklch(55.2% 0.016 285.938);
+  --color-red-600: oklch(44.2% 0.017 285.786);
+  --color-red-700: oklch(37% 0.013 285.805);
+  --color-red-800: oklch(27.4% 0.006 286.033);
+  --color-red-900: oklch(21% 0.006 285.885);
+  --color-red-950: oklch(14.1% 0.005 285.823);
+  --rg-accent: #52525b;
+  --rg-accent-strong: #71717a;
+  --rg-accent-dark: #27272a;
+  --rg-accent-soft: #a1a1aa;
+  --rg-glow: rgba(161, 161, 170, 0.18);
+  --rg-glow-soft: rgba(82, 82, 91, 0.10);
+  --rg-surface: #101012;
+  --rg-surface-2: #18181b;
+  --rg-bg-top: #131315;
+  --rg-bg-mid: #0c0c0e;
+  --rg-bg: #09090b;
+  --rg-scrollbar-track: #0e0e10;
+  --rg-scrollbar-thumb: #333338;
+  --rg-skeleton-a: #141416;
+  --rg-skeleton-b: #1e1e21;
+}
+
+
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #09080b;
+    background-color: var(--rg-bg);
     background-image:
-      radial-gradient(ellipse 90% 420px at 50% -90px, rgba(217, 30, 42, 0.30), rgba(145, 14, 24, 0.12) 48%, rgba(9, 8, 11, 0) 78%),
-      linear-gradient(180deg, #16070a 0%, #0c080b 28%, #09080b 100%);
+      radial-gradient(ellipse 90% 420px at 50% -90px, var(--rg-glow), var(--rg-glow-soft) 48%, transparent 78%),
+      linear-gradient(180deg, var(--rg-bg-top) 0%, var(--rg-bg-mid) 28%, var(--rg-bg) 100%);
     background-attachment: fixed;
     color: #f1f5f9;
   }
@@ -22,26 +156,27 @@
 }
 
 .spfc-gradient-btn {
-  background-image: linear-gradient(135deg, #e11d2e 0%, #b91220 55%, #8f0d18 100%);
+  background-image: linear-gradient(135deg, var(--rg-accent-strong) 0%, var(--rg-accent) 55%, var(--rg-accent-dark) 100%);
 }
 
 .spfc-gradient-btn:hover {
-  background-image: linear-gradient(135deg, #ef233c 0%, #cf1525 55%, #a1101d 100%);
+  background-image: linear-gradient(135deg, var(--rg-accent-soft) 0%, var(--rg-accent-strong) 55%, var(--rg-accent) 100%);
+  filter: brightness(1.05);
 }
 
 .spfc-tricolor-stripe {
   background: linear-gradient(
     90deg,
-    #d91e2a 0%,
-    #e11d2e 36%,
+    var(--rg-accent) 0%,
+    var(--rg-accent-strong) 36%,
     #ffffff 36%,
     #ffffff 42%,
     #111115 42%,
     #111115 58%,
     #ffffff 58%,
     #ffffff 64%,
-    #d91e2a 64%,
-    #9e0f1b 100%
+    var(--rg-accent) 64%,
+    var(--rg-accent-dark) 100%
   );
 }
 
@@ -71,12 +206,104 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0e090b;
+  background: var(--rg-scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #4b1820;
+  background: var(--rg-scrollbar-thumb);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c8102e;
+  background: var(--rg-accent);
+}
+
+/* ===== Melhorias RG Crypto (cópia melhorada) ===== */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--rg-glow);
+  color: #fff;
+}
+
+/* Foco visível e consistente para teclado (acessibilidade) */
+:focus-visible {
+  outline: 2px solid var(--rg-accent-soft);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Micro-interação suave em botões e links */
+button,
+a {
+  transition-property: color, background-color, border-color, box-shadow, transform, filter, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+/* Entrada suave ao trocar de aba / abrir modal */
+@keyframes rg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rg-fade-up {
+  animation: rg-fade-up 260ms ease both;
+}
+
+/* Skeleton de carregamento (para estados de espera futuros) */
+@keyframes rg-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.rg-skeleton {
+  background: linear-gradient(100deg, var(--rg-skeleton-a) 40%, var(--rg-skeleton-b) 50%, var(--rg-skeleton-a) 60%);
+  background-size: 200% 100%;
+  animation: rg-shimmer 1.4s linear infinite;
+  border-radius: 12px;
+}
+
+/* Tabelas e listas roláveis no celular sem travar a página */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rg-fade-up,
+  .rg-skeleton {
+    animation: none;
+  }
+  button,
+  a {
+    transition: none;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
 }

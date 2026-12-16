@@ -263,7 +263,7 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Simulador de Ciclo & Meta de Aposentadoria */}
-      <div className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5 sm:p-6 space-y-5">
+      <div className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-red-950/60 pb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-white">
@@ -325,7 +325,7 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
               step="0.5"
               value={multCycle}
               onChange={(e) => onUpdateCycleMultiplier(parseFloat(e.target.value) || 1)}
-              className="w-full accent-[#E11D2E] cursor-pointer"
+              className="w-full accent-red-600 cursor-pointer"
             />
             <div className="flex justify-between text-[11px] font-mono text-slate-500">
               <span>1.0x (Alvo Base)</span>
@@ -392,7 +392,7 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
 
       {/* 3 Gráficos Chart.js */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5">
+        <div className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5">
           <div className="mb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <CryptoLogo symbol={goal.symbol} color={goal.color} size={18} />
@@ -411,7 +411,7 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5">
+        <div className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5">
           <div className="mb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <CryptoLogo symbol={goal.symbol} color={goal.color} size={18} />
@@ -426,7 +426,7 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 p-5">
+        <div className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-5">
           <div className="mb-3">
             <h3 className="text-sm font-bold text-white">
               {hasCurrentHoldings ? 'Distribuição Atual da Carteira' : 'Distribuição das Metas Planejadas'}
@@ -444,7 +444,7 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
       </div>
 
       {/* Tabela Resumo Consolidado Multi-Cripto com Edição de Preço-Alvo de Venda */}
-      <div className="rounded-2xl bg-[#120b0e]/95 border border-slate-800/90 overflow-hidden">
+      <div className="rounded-2xl bg-[var(--rg-surface)]/95 border border-slate-800/90 overflow-hidden">
         <div className="p-5 border-b border-red-950/60 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-white">Somatório Consolidado &amp; Preços-Alvo de Venda</h3>

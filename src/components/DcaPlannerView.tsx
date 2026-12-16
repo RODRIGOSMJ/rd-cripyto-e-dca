@@ -313,11 +313,11 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
   return (
     <div className="space-y-3">
       {/* Barra Compacta: Dólares Necessários no Mês (Todas as Criptos) */}
-      <section className="rounded-xl bg-gradient-to-r from-[#21090f]/95 via-[#140b0e]/95 to-[#120b0e]/95 border border-red-500/35 px-3 py-2.5 space-y-2 shadow-sm shadow-red-950/30">
+      <section className="rounded-xl bg-gradient-to-r from-[var(--rg-surface-2)]/95 via-[var(--rg-surface)]/95 to-[var(--rg-surface)]/95 border border-red-500/35 px-3 py-2.5 space-y-2 shadow-sm shadow-red-950/30">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-[#D91E2A]/20 border border-[#E11D2E]/45 flex items-center justify-center text-[#ff4d5a] shrink-0">
+              <span className="w-6 h-6 rounded-md bg-red-600/20 border border-red-600/45 flex items-center justify-center text-red-400 shrink-0">
                 <DollarSign className="w-3.5 h-3.5" />
               </span>
               <span className="text-xs font-extrabold text-white whitespace-nowrap">
@@ -431,7 +431,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
                     ? 'bg-emerald-950/35 border-emerald-500/35 text-emerald-300'
                     : isPartialItem
                       ? 'bg-amber-950/35 border-amber-500/45 text-amber-200'
-                      : 'bg-[#0e080b] border-red-950/70 hover:border-[#E11D2E]/60 text-slate-200'
+                      : 'bg-[var(--rg-surface)] border-red-950/70 hover:border-red-600/60 text-slate-200'
                 }`}
               >
                 <CryptoLogo symbol={item.symbol} color={item.color} size={14} />
@@ -447,9 +447,9 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
 
         {/* Detalhamento Expandível por Cripto */}
         {budgetDetailsOpen && (
-          <div className="overflow-x-auto rounded-lg border border-red-950/60 bg-[#0c070a]/80">
+          <div className="overflow-x-auto rounded-lg border border-red-950/60 bg-[var(--rg-surface)]/80">
             <table className="w-full text-left border-collapse text-[11px] tabular-nums">
-              <thead className="bg-[#0a0608] border-b border-red-950/60 text-[10px] uppercase tracking-wider font-bold text-slate-400">
+              <thead className="bg-[var(--rg-surface)] border-b border-red-950/60 text-[10px] uppercase tracking-wider font-bold text-slate-400">
                 <tr>
                   <th className="py-1.5 px-3">Cripto</th>
                   <th className="py-1.5 px-2.5 text-right">Preço Atual</th>
@@ -522,8 +522,8 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
                 onClick={() => onSelectGoal(g.id)}
                 className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                   isSelected
-                    ? 'bg-gradient-to-r from-[#D91E2A]/25 to-[#7F0A14]/20 text-white border border-[#E11D2E]/80 shadow-sm shadow-red-950/40'
-                    : 'bg-[#120b0e] text-slate-400 hover:text-white border border-slate-800 hover:border-red-900/60'
+                    ? 'bg-gradient-to-r from-red-600/25 to-red-900/20 text-white border border-red-600/80 shadow-sm shadow-red-950/40'
+                    : 'bg-[var(--rg-surface)] text-slate-400 hover:text-white border border-slate-800 hover:border-red-900/60'
                 }`}
               >
                 <CryptoLogo symbol={g.symbol} color={g.color} size={18} />
@@ -539,7 +539,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenGoalModal(goal.id)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#120b0e] hover:bg-[#1e1015] border border-slate-800 text-[11px] font-semibold text-slate-300 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--rg-surface)] hover:bg-[var(--rg-surface)] border border-slate-800 text-[11px] font-semibold text-slate-300 transition-colors whitespace-nowrap"
           >
             <Pencil className="w-3 h-3" />
             <span>Editar</span>
@@ -556,7 +556,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
       </div>
 
       {/* Faixa Compacta de Resumo da Meta Ativa */}
-      <div className="rounded-xl bg-[#120b0e]/95 border border-slate-800/90 px-3.5 py-2.5 space-y-2">
+      <div className="rounded-xl bg-[var(--rg-surface)]/95 border border-slate-800/90 px-3.5 py-2.5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           {/* Identidade + Cotação + Progresso */}
           <div className="flex items-center gap-2.5 min-w-0">
@@ -680,7 +680,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
       {/* Área Principal: Registros Mensais em Grade Compacta / Tabela Inline (8 cols) + Gráfico Ao Vivo (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         {/* Esquerda: Grade Compacta Multi-Mês ou Tabela Inline Densa */}
-        <div className="lg:col-span-8 rounded-xl bg-[#120b0e]/95 border border-slate-800/90 overflow-hidden">
+        <div className="lg:col-span-8 rounded-xl bg-[var(--rg-surface)]/95 border border-slate-800/90 overflow-hidden">
           <div className="px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-1.5">
@@ -843,7 +843,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
                                 ? 'bg-amber-500/25 text-amber-200 border border-amber-500/45 hover:bg-amber-500 hover:text-slate-950'
                                 : row.entriesCount > 1
                                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500 hover:text-slate-950'
-                                  : 'bg-slate-800 text-slate-300 hover:bg-[#D91E2A] hover:text-white'
+                                  : 'bg-slate-800 text-slate-300 hover:bg-red-600 hover:text-white'
                             }`}
                           >
                             <Plus className="w-2.5 h-2.5 stroke-[2.5]" />
@@ -1075,7 +1075,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
                                   ? 'bg-amber-500/25 text-amber-200 border border-amber-500/45 hover:bg-amber-500 hover:text-slate-950'
                                   : row.entriesCount > 1
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500 hover:text-slate-950'
-                                    : 'bg-slate-800/80 text-slate-300 hover:bg-[#D91E2A] hover:text-white'
+                                    : 'bg-slate-800/80 text-slate-300 hover:bg-red-600 hover:text-white'
                               }`}
                             >
                               <Plus className="w-3 h-3" />
@@ -1130,7 +1130,7 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
         </div>
 
         {/* Direita: Gráfico DCA Automático em Tempo Real */}
-        <div className="lg:col-span-4 rounded-xl bg-[#120b0e]/95 border border-slate-800/90 p-3 space-y-3">
+        <div className="lg:col-span-4 rounded-xl bg-[var(--rg-surface)]/95 border border-slate-800/90 p-3 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
               <CryptoLogo symbol={goal.symbol} color={goal.color} size={18} />

@@ -3,6 +3,10 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
+import { applyTheme, loadTheme } from './config/themes';
+
+// Aplica a cor salva antes de desenhar a tela (sem piscar a cor padrão).
+applyTheme(loadTheme());
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   let reloading = false;

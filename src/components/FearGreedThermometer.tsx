@@ -84,10 +84,10 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
     return (
       <section
         aria-label="Termômetro de Medo e Ganância recolhido"
-        className="rounded-xl bg-[#120b0e]/85 border border-slate-800/80 px-4 py-2 flex flex-wrap items-center justify-between gap-2"
+        className="rounded-xl bg-[var(--rg-surface)]/85 border border-slate-800/80 px-4 py-2 flex flex-wrap items-center justify-between gap-2"
       >
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-300 tabular-nums min-w-0">
-          <Thermometer className="w-3.5 h-3.5 text-[#ff4d5a] shrink-0" />
+          <Thermometer className="w-3.5 h-3.5 text-red-400 shrink-0" />
           <span className="font-bold text-white whitespace-nowrap">Termômetro Medo &amp; Ganância</span>
           {summary && quickScore !== null && quickMeta ? (
             <>
@@ -123,7 +123,7 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
           onClick={onToggleOpen}
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/90 text-[11px] font-bold text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
         >
-          <Eye className="w-3.5 h-3.5 text-[#ff4d5a]" />
+          <Eye className="w-3.5 h-3.5 text-red-400" />
           <span>Mostrar Termômetro</span>
         </button>
       </section>
@@ -134,7 +134,7 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
     return (
       <section
         aria-label="Termômetro de Medo e Ganância"
-        className="rounded-xl bg-[#120b0e]/95 border border-slate-800/90 px-4 py-4 sm:px-5 animate-pulse motion-reduce:animate-none"
+        className="rounded-xl bg-[var(--rg-surface)]/95 border border-slate-800/90 px-4 py-4 sm:px-5 animate-pulse motion-reduce:animate-none"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-5 flex-1">
@@ -162,10 +162,10 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
     return (
       <section
         aria-label="Termômetro de Medo e Ganância"
-        className="rounded-xl bg-[#120b0e]/95 border border-slate-800/90 px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3"
+        className="rounded-xl bg-[var(--rg-surface)]/95 border border-slate-800/90 px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3"
       >
         <div className="flex items-center gap-2.5 text-xs text-slate-300">
-          <Thermometer className="w-4 h-4 text-[#ff4d5a] shrink-0" />
+          <Thermometer className="w-4 h-4 text-red-400 shrink-0" />
           <span>{error || 'Não foi possível carregar o Termômetro de Medo e Ganância agora.'}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -211,7 +211,7 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
   return (
     <section
       aria-label="Termômetro de Medo e Ganância em Tempo Real"
-      className="rounded-xl bg-[#120b0e]/95 border border-slate-800/90 px-4 py-4 sm:px-5"
+      className="rounded-xl bg-[var(--rg-surface)]/95 border border-slate-800/90 px-4 py-4 sm:px-5"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         {/* Coluna 1: Termômetro Semicircular SVG */}
@@ -332,7 +332,7 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
                   onClick={() => setMode('REALTIME')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
                     mode === 'REALTIME'
-                      ? 'bg-[#D91E2A] text-white'
+                      ? 'bg-red-600 text-white'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >

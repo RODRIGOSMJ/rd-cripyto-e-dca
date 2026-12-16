@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClipboardList, ArrowRightLeft, PieChart, Plus, TrendingUp } from 'lucide-react';
+import { ClipboardList, ArrowRightLeft, Crown, PieChart, Plus, TrendingUp } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleProvider } from './firebase';
 import {
@@ -56,6 +56,30 @@ import { ConfirmModal } from './components/ConfirmModal';
 import { ToastContainer } from './components/ToastContainer';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AiReportModal } from './components/AiReportModal';
+import { PlansModal } from './components/PlansModal';
+import { PriceAlertsModal } from './components/PriceAlertsModal';
+import {
+  PriceAlert,
+  TriggeredAlertRecord,
+  fireBrowserNotification,
+  loadPriceAlerts,
+  loadTriggeredHistory,
+  savePriceAlerts,
+  saveTriggeredHistory,
+  shouldTriggerAlert
+} from './utils/priceAlerts';
+import {
+  FEATURE_LABELS,
+  PlanId,
+  PremiumFeature,
+  canCreateGoal,
+  getPlanDefinition,
+  isFeatureUnlocked,
+  loadCurrentPlan,
+  requiredPlanForFeature,
+  saveCurrentPlan
+} from './config/plans';
+import { ThemeId, loadTheme, saveTheme } from './config/themes';
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
@@ -85,6 +109,23 @@ export default function App() {
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [preselectSymbol, setPreselectSymbol] = useState<string | null>(null);
   const [aiReportOpen, setAiReportOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>(() => loadPriceAlerts());
+  const [alertsHistory, setAlertsHistory] = useState<TriggeredAlertRecord[]>(() =>
+    loadTriggeredHistory()
+  );
+  const priceAlertsRef = useRef<PriceAlert[]>(priceAlerts);
+  priceAlertsRef.current = priceAlerts;
+  const [plansOpen, setPlansOpen] = useState(false);
+  const [plansLockedReason, setPlansLockedReason] = useState<string | null>(null);
+
+  // Plano atual (simulado, sem pagamento ainda — ver src/config/plans.ts)
+  const [currentPlan, setCurrentPlan] = useState<PlanId>(() => loadCurrentPlan());
+  const planRef = useRef<PlanId>(currentPlan);
+  planRef.current = currentPlan;
+
+  // Cor do aplicativo (menu de cores no cabeçalho, salva no aparelho)
+  const [theme, setTheme] = useState<ThemeId>(() => loadTheme());
 
   // Termômetro de Medo e Ganância em Tempo Real (opção de mostrar/ocultar salva localmente)
   const [fgPayload, setFgPayload] = useState<FearGreedApiPayload | null>(null);
@@ -108,13 +149,63 @@ export default function App() {
     onConfirm: () => {}
   });
 
-  const showToast = useCallback((message: string, type: ToastMessage['type'] = 'info') => {
-    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+  const showToast = useCallback(
+    (message: string, type: ToastMessage['type'] = 'info', durationMs = 3200) => {
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev, { id, message, type }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, durationMs);
+    },
+    []
+  );
+
+  /** Abre o modal de planos explicando o bloqueio. */
+  const openPlans = useCallback((reason: string | null = null) => {
+    setPlansLockedReason(reason);
+    setPlansOpen(true);
   }, []);
+
+  /**
+   * Trava de função premium: se o plano atual não inclui a função,
+   * abre o modal de planos com o motivo e retorna false.
+   */
+  const requireFeature = useCallback(
+    (feature: PremiumFeature): boolean => {
+      if (isFeatureUnlocked(feature, planRef.current)) return true;
+      const required = requiredPlanForFeature(feature);
+      openPlans(
+        `${FEATURE_LABELS[feature]} faz parte do plano ${required.nome}. ` +
+          'A assinatura ainda não está à venda: use o modo de teste abaixo para experimentar.'
+      );
+      return false;
+    },
+    [openPlans]
+  );
+
+  const handleSelectTestPlan = useCallback(
+    (plan: PlanId) => {
+      setCurrentPlan(plan);
+      planRef.current = plan;
+      saveCurrentPlan(plan);
+      showToast(
+        `Modo de teste: você agora está simulando o plano ${getPlanDefinition(plan).nome}. Ninguém foi cobrado.`,
+        'success'
+      );
+      if (userRef.current && isFeatureUnlocked('sincronizacao-nuvem', plan)) {
+        showToast('Recarregue a página para a sincronização na nuvem começar.', 'info');
+      }
+    },
+    [showToast]
+  );
+
+  const handleSelectTheme = useCallback(
+    (next: ThemeId) => {
+      setTheme(next);
+      saveTheme(next);
+    },
+    []
+  );
 
   const notifyCloudError = useCallback(
     (err: unknown) => {
@@ -133,6 +224,10 @@ export default function App() {
 
   const flushCloudSync = useCallback(
     async (manual = false) => {
+      if (!isFeatureUnlocked('sincronizacao-nuvem', planRef.current)) {
+        if (manual) requireFeature('sincronizacao-nuvem');
+        return;
+      }
       const activeUser = userRef.current;
       if (!activeUser) {
         if (manual) {
@@ -181,10 +276,11 @@ export default function App() {
         isWritingCloudRef.current = false;
       }
     },
-    [notifyCloudError, showToast]
+    [notifyCloudError, requireFeature, showToast]
   );
 
   const scheduleCloudSync = useCallback(() => {
+    if (!isFeatureUnlocked('sincronizacao-nuvem', planRef.current)) return;
     if (!userRef.current || !cloudReadyRef.current) return;
     dirtyRef.current = true;
     setCloudStatus('syncing');
@@ -289,6 +385,12 @@ export default function App() {
       setAuthReady(true);
 
       if (!nextUser) {
+        setCloudStatus('offline');
+        return;
+      }
+
+      if (!isFeatureUnlocked('sincronizacao-nuvem', planRef.current)) {
+        // Plano sem sincronização: não lê nem grava na nuvem.
         setCloudStatus('offline');
         return;
       }
@@ -430,6 +532,7 @@ export default function App() {
   }, [notifyCloudError, showToast]);
 
   const handleSignInGoogle = useCallback(async () => {
+    if (!requireFeature('sincronizacao-nuvem')) return;
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error: unknown) {
@@ -445,7 +548,7 @@ export default function App() {
         showToast('Não foi possível conectar com o Google agora. Tente novamente.', 'error');
       }
     }
-  }, [showToast]);
+  }, [requireFeature, showToast]);
 
   const handleSignOutGoogle = useCallback(async () => {
     try {
@@ -460,8 +563,102 @@ export default function App() {
   }, [flushCloudSync, showToast]);
 
   const handleManualCloudSync = useCallback(() => {
+    if (!requireFeature('sincronizacao-nuvem')) return;
     void flushCloudSync(true);
-  }, [flushCloudSync]);
+  }, [flushCloudSync, requireFeature]);
+
+  const handleOpenAiReport = useCallback(() => {
+    if (!requireFeature('relatorio-ia')) return;
+    setAiReportOpen(true);
+  }, [requireFeature]);
+
+  const handleOpenAlerts = useCallback(() => {
+    if (!requireFeature('alertas-preco')) return;
+    setAlertsOpen(true);
+  }, [requireFeature]);
+
+  const handleChangeAlerts = useCallback((next: PriceAlert[]) => {
+    setPriceAlerts(next);
+    priceAlertsRef.current = next;
+    savePriceAlerts(next);
+  }, []);
+
+  // Monitor de alertas (Premium): compara cada preço ao vivo com os gatilhos.
+  // Ao cruzar, dispara notificação do navegador + toast + histórico, uma vez.
+  useEffect(() => {
+    if (!isFeatureUnlocked('alertas-preco', currentPlan)) return;
+    const current = priceAlertsRef.current;
+    if (!current.some((a) => a.active && !a.triggeredAtISO)) return;
+
+    const accumulatedByGoal = new Map<string, number>();
+    const accumulatedBySymbol = new Map<string, number>();
+    for (const goal of state.goals) {
+      const qty =
+        goal.initialBalance +
+        goal.monthlyRecords.reduce((sum, r) => sum + (Number(r.boughtQty) || 0), 0);
+      accumulatedByGoal.set(goal.id, qty);
+      accumulatedBySymbol.set(goal.symbol.toUpperCase(), qty);
+    }
+
+    let changed = false;
+    const fired: Array<{ alert: PriceAlert; observed: number; message: string }> = [];
+    const next = current.map((alert) => {
+      if (!alert.active || alert.triggeredAtISO) return alert;
+      const price = state.pricesUSD[alert.symbol];
+      const qty =
+        (alert.goalId ? accumulatedByGoal.get(alert.goalId) : undefined) ??
+        accumulatedBySymbol.get(alert.symbol.toUpperCase());
+      const { trigger, observedValue } = shouldTriggerAlert(alert, price, qty);
+      if (trigger && observedValue !== null) {
+        changed = true;
+        const message =
+          alert.kind === 'goal'
+            ? `${alert.symbol} atingiu a meta de ${alert.targetQty} acumulados!`
+            : `${alert.symbol} ${alert.kind === 'above' ? 'subiu para' : 'caiu para'} ${formatUSDT(observedValue)} (gatilho: ${formatUSDT(alert.targetPriceUSD)})`;
+        fired.push({ alert, observed: observedValue, message });
+        return {
+          ...alert,
+          triggeredAtISO: new Date().toISOString(),
+          triggeredValue: observedValue,
+          lastObservedPriceUSD: price ?? alert.lastObservedPriceUSD
+        };
+      }
+      if (alert.kind !== 'goal' && price && price !== alert.lastObservedPriceUSD) {
+        changed = true;
+        return { ...alert, lastObservedPriceUSD: price };
+      }
+      return alert;
+    });
+
+    if (!changed) return;
+    setPriceAlerts(next);
+    priceAlertsRef.current = next;
+    savePriceAlerts(next);
+
+    if (fired.length > 0) {
+      const records: TriggeredAlertRecord[] = fired.map(({ alert, observed, message }) => ({
+        id: `disparo_${Date.now()}_${alert.id}`,
+        alertId: alert.id,
+        symbol: alert.symbol,
+        name: alert.name,
+        kind: alert.kind,
+        targetPriceUSD: alert.targetPriceUSD,
+        targetQty: alert.targetQty,
+        observedValue: observed,
+        triggeredAtISO: new Date().toISOString(),
+        message: alert.note ? `${message} — ${alert.note}` : message
+      }));
+      setAlertsHistory((prev) => {
+        const merged = [...records, ...prev].slice(0, 100);
+        saveTriggeredHistory(merged);
+        return merged;
+      });
+      for (const { alert, message } of fired) {
+        fireBrowserNotification(`🔔 Alerta RG Crypto: ${alert.symbol}`, message);
+        showToast(`🔔 Alerta disparado: ${message}`, 'success', 9000);
+      }
+    }
+  }, [state.pricesUSD, state.goals, currentPlan, showToast]);
 
   const handleRefreshPrices = useCallback(
     async (manualTrigger = false) => {
@@ -626,19 +823,37 @@ export default function App() {
         selectedGoalId: found.id
       }));
     } else {
-      setEditingGoalId(null);
-      setPreselectSymbol(symbol);
-      setGoalModalOpen(true);
+      handleOpenGoalModal(undefined, symbol);
     }
   };
 
   const handleOpenGoalModal = (goalId?: string, preselect?: string) => {
+    // Criar meta nova respeita o limite do plano (editar é sempre liberado).
+    if (!goalId && !canCreateGoal(planRef.current, stateRef.current.goals.length)) {
+      const limite = getPlanDefinition(planRef.current).limiteMetas;
+      openPlans(
+        `O plano ${getPlanDefinition(planRef.current).nome} permite até ${limite} metas. ` +
+          'Metas ilimitadas fazem parte dos planos Básico e Premium. ' +
+          'A assinatura ainda não está à venda: use o modo de teste abaixo para experimentar. ' +
+          'Suas metas atuais continuam aqui, nada foi apagado.'
+      );
+      return;
+    }
     setEditingGoalId(goalId || null);
     setPreselectSymbol(preselect || null);
     setGoalModalOpen(true);
   };
 
   const handleSaveGoal = (payload: GoalFormPayload) => {
+    if (!payload.existingId && !canCreateGoal(planRef.current, stateRef.current.goals.length)) {
+      const limite = getPlanDefinition(planRef.current).limiteMetas;
+      setGoalModalOpen(false);
+      openPlans(
+        `O plano ${getPlanDefinition(planRef.current).nome} permite até ${limite} metas. ` +
+          'Metas ilimitadas fazem parte dos planos Básico e Premium.'
+      );
+      return;
+    }
     let symbol = payload.selectedAsset;
     let name = payload.selectedAsset;
     let binancePair = `${symbol}USDT`;
@@ -1363,8 +1578,12 @@ export default function App() {
         onImportJSON={handleImportJSON}
         onOpenResetModal={handleOpenResetModal}
         onTickerClick={handleTickerClick}
-        onOpenAiReport={() => setAiReportOpen(true)}
+        onOpenAiReport={handleOpenAiReport}
         onNotify={(msg) => showToast(msg, 'success')}
+        theme={theme}
+        onSelectTheme={handleSelectTheme}
+        currentPlan={currentPlan}
+        onOpenAlerts={handleOpenAlerts}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
@@ -1382,26 +1601,28 @@ export default function App() {
 
         {/* Navegação Principal */}
         <section className="flex flex-wrap items-center justify-between gap-3 border-b border-red-950/60 pb-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full" role="tablist" aria-label="Seções do RG Crypto">
             {navTabs.map((tab) => {
               const active = state.mainTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => handleSelectMainTab(tab.id)}
                   className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-gradient-to-r from-[#D91E2A]/25 via-[#9E0F1B]/20 to-[#180a0e] text-white border border-[#E11D2E]/60 shadow-sm shadow-red-950/50'
-                      : 'bg-[#120b0e]/85 text-slate-400 hover:text-white hover:bg-[#1b0e12] border border-slate-800/90'
+                      ? 'bg-gradient-to-r from-red-600/25 via-red-800/20 to-[var(--rg-surface)] text-white border border-red-600/60 shadow-sm shadow-red-950/50'
+                      : 'bg-[var(--rg-surface)]/85 text-slate-400 hover:text-white hover:bg-[var(--rg-surface-2)] border border-slate-800/90'
                   }`}
                 >
-                  <span className={active ? 'text-[#ff4d5a]' : 'text-slate-400'}>{tab.icon}</span>
+                  <span className={active ? 'text-red-400' : 'text-slate-400'}>{tab.icon}</span>
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
                       className={`text-[11px] font-mono px-1.5 py-0.5 rounded-md tabular-nums ${
-                        active ? 'bg-[#D91E2A] text-white' : 'bg-slate-950 text-slate-300'
+                        active ? 'bg-red-600 text-white' : 'bg-slate-950 text-slate-300'
                       }`}
                     >
                       {tab.badge}
@@ -1412,6 +1633,15 @@ export default function App() {
             })}
           </div>
 
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => openPlans()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 font-bold text-xs sm:text-sm hover:bg-amber-500/20 hover:text-amber-200 whitespace-nowrap"
+            >
+              <Crown className="w-4 h-4" aria-hidden="true" />
+              <span>Planos · {getPlanDefinition(currentPlan).nome}</span>
+            </button>
           <button
             type="button"
             onClick={() => handleOpenGoalModal()}
@@ -1420,10 +1650,11 @@ export default function App() {
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Nova Meta Cripto</span>
           </button>
+          </div>
         </section>
 
         {/* Área de Conteúdo Dinâmico */}
-        <div className="space-y-5">
+        <div key={state.mainTab} className="space-y-5 rg-fade-up">
           {state.mainTab === 'DCA' && (
             <DcaPlannerView
               state={state}
@@ -1504,6 +1735,50 @@ export default function App() {
         state={state}
         onClose={() => setAiReportOpen(false)}
         onNotify={showToast}
+        currentPlan={currentPlan}
+        onLockedPdf={() => {
+          setAiReportOpen(false);
+          requireFeature('relatorio-pdf');
+        }}
+        sentiment={sentimentSummary}
+      />
+
+      <PriceAlertsModal
+        isOpen={alertsOpen}
+        state={state}
+        alerts={priceAlerts}
+        history={alertsHistory}
+        onClose={() => setAlertsOpen(false)}
+        onChangeAlerts={handleChangeAlerts}
+        onClearHistory={() => {
+          setAlertsHistory([]);
+          saveTriggeredHistory([]);
+        }}
+        onNotify={showToast}
+      />
+
+      <footer className="border-t border-red-950/50 px-4 py-5 text-center">
+        <p className="text-xs font-bold text-slate-300">RG Crypto DCA &amp; Aposentadoria</p>
+        <p className="mx-auto mt-1 max-w-xl text-[11px] leading-relaxed text-slate-500">
+          Ferramenta de organização, planejamento e simulação de acumulação em criptomoedas.
+          Não é recomendação de investimento. Criptomoedas são voláteis e podem perder valor.
+        </p>
+        <button
+          type="button"
+          onClick={() => openPlans()}
+          className="mt-2 text-xs font-bold text-amber-300 hover:text-amber-200 underline-offset-4 hover:underline"
+        >
+          Conhecer os planos
+        </button>
+      </footer>
+
+      <PlansModal
+        isOpen={plansOpen}
+        onClose={() => setPlansOpen(false)}
+        onNotify={(msg) => showToast(msg, 'info')}
+        currentPlan={currentPlan}
+        onSelectTestPlan={handleSelectTestPlan}
+        lockedReason={plansLockedReason}
       />
 
       <OfflineIndicator />

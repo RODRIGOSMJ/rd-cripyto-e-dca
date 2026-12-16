@@ -42,6 +42,11 @@ export interface SnapshotMonthlyRow {
 export interface SnapshotGoalSummary {
   symbol: string;
   name: string;
+  color: string;
+  allocationPct: number;
+  monthsPartial: number;
+  dynamicMonthlyQty: number;
+  estimatedDynamicMonthlyCostUSD: number;
   currentPriceUSD: number;
   initialBalance: number;
   totalBoughtDCA: number;
@@ -99,6 +104,18 @@ export interface PortfolioReportSnapshot {
     totalRemainingToBuyUSD: number;
     completedGoalsCount: number;
     activeGoalsCount: number;
+    items: Array<{
+      symbol: string;
+      name: string;
+      color: string;
+      plannedQty: number;
+      boughtQty: number;
+      remainingQty: number;
+      plannedCostUSD: number;
+      remainingCostUSD: number;
+      spentUSD: number;
+      isCompleted: boolean;
+    }>;
   };
   converter: {
     direction: string;
@@ -143,6 +160,11 @@ export function buildPortfolioReportSnapshot(state: AppState): PortfolioReportSn
     return {
       symbol: g.symbol,
       name: g.name,
+      color: g.color || '#10b981',
+      allocationPct: 0,
+      monthsPartial: m.monthsPartial,
+      dynamicMonthlyQty: Number(m.dynamicMonthlyQty.toFixed(6)),
+      estimatedDynamicMonthlyCostUSD: Number(m.estimatedDynamicMonthlyCostUSD.toFixed(2)),
       currentPriceUSD: Number(m.currentPriceUSD.toFixed(6)),
       initialBalance: g.initialBalance,
       totalBoughtDCA: Number(m.totalBoughtDCA.toFixed(6)),
@@ -177,6 +199,13 @@ export function buildPortfolioReportSnapshot(state: AppState): PortfolioReportSn
       }))
     };
   });
+
+  for (const g of goals) {
+    g.allocationPct =
+      totalPortfolioUSD > 0
+        ? Number(((g.totalPositionValueUSD / totalPortfolioUSD) * 100).toFixed(2))
+        : 0;
+  }
 
   const totalPnlUSD = totalDcaValueUSD - totalInvestedUSD;
   const totalPnlPct = totalInvestedUSD > 0 ? (totalPnlUSD / totalInvestedUSD) * 100 : 0;
@@ -221,7 +250,19 @@ export function buildPortfolioReportSnapshot(state: AppState): PortfolioReportSn
       totalPlannedBRL: Number((budget.totalPlannedUSD * fxRate).toFixed(2)),
       totalRemainingToBuyUSD: Number(budget.totalRemainingToBuyUSD.toFixed(2)),
       completedGoalsCount: budget.completedGoalsCount,
-      activeGoalsCount: budget.activeGoalsCount
+      activeGoalsCount: budget.activeGoalsCount,
+      items: budget.items.map((i) => ({
+        symbol: i.symbol,
+        name: i.name,
+        color: i.color,
+        plannedQty: Number(i.plannedQty.toFixed(6)),
+        boughtQty: Number(i.boughtQty.toFixed(6)),
+        remainingQty: Number(i.remainingQty.toFixed(6)),
+        plannedCostUSD: Number(i.plannedCostUSD.toFixed(2)),
+        remainingCostUSD: Number(i.remainingCostUSD.toFixed(2)),
+        spentUSD: Number(i.spentUSD.toFixed(2)),
+        isCompleted: i.isCompleted
+      }))
     },
     converter: {
       direction: state.converter.direction,
@@ -242,59 +283,76 @@ export interface GenerateAiReportResult {
   generatedAt: string;
   snapshot: PortfolioReportSnapshot;
   report: AiPortfolioReport;
+  /** 'ai' = veio do servidor Gemini; 'local' = análise gerada no aparelho. */
+  reportSource: 'ai' | 'local';
 }
 
-export async function fetchAiPortfolioReport(state: AppState): Promise<GenerateAiReportResult> {
+export async function fetchAiPortfolioReport(
+  state: AppState,
+  fearGreed: { score: number; label: string; yesterdayScore: number | null; weekAgoScore: number | null } | null = null
+): Promise<GenerateAiReportResult> {
   const snapshot = buildPortfolioReportSnapshot(state);
+  const { generateLocalPortfolioReport } = await import('./localAnalysis');
 
-  // Envia payload resumido (sem tabela gigante de meses vazios para acelerar a IA, mantendo contagem de meses feitos)
-  const compactForAi = {
-    ...snapshot,
-    goals: snapshot.goals.map((g) => ({
-      ...g,
-      completedMonthsSummary: g.schedule
-        .filter((r) => r.boughtQty > 0)
-        .map((r) => ({
-          month: r.month,
-          label: r.label,
-          boughtQty: r.boughtQty,
-          pricePaidUSD: r.pricePaidUSD,
-          costUSD: r.monthCostUSD
-        })),
-      schedule: undefined
-    }))
-  };
-
-  const response = await fetch('/api/ai-report', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    cache: 'no-store',
-    body: JSON.stringify({ snapshot: compactForAi })
-  });
-
-  const rawText = await response.text();
-  let data: {
-    generatedAt?: string;
-    report?: AiPortfolioReport;
-    error?: string;
-  } = {};
-
+  // Tenta enriquecer com a IA do servidor (/api/ai-report, Gemini). No deploy
+  // estático da Vercel esse endpoint não existe: qualquer falha cai para a
+  // análise local completa, sem quebrar o botão e sem chave no cliente.
   try {
-    data = JSON.parse(rawText);
+    const compactForAi = {
+      ...snapshot,
+      goals: snapshot.goals.map((g) => ({
+        ...g,
+        completedMonthsSummary: g.schedule
+          .filter((r) => r.boughtQty > 0)
+          .map((r) => ({
+            month: r.month,
+            label: r.label,
+            boughtQty: r.boughtQty,
+            pricePaidUSD: r.pricePaidUSD,
+            costUSD: r.monthCostUSD
+          })),
+        schedule: undefined
+      }))
+    };
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    let response: Response;
+    try {
+      response = await fetch('/api/ai-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ snapshot: compactForAi }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const rawText = await response.text();
+    let data: { generatedAt?: string; report?: AiPortfolioReport; error?: string } = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      // Resposta não-JSON (deploy estático devolve o index.html): usa análise local.
+    }
+
+    if (response.ok && data.report && data.report.headline) {
+      return {
+        generatedAt: data.generatedAt || new Date().toISOString(),
+        snapshot,
+        report: data.report,
+        reportSource: 'ai'
+      };
+    }
+    throw new Error(data.error || `Servidor de IA indisponível (HTTP ${response.status}).`);
   } catch {
-    // Resposta não-JSON (ex: servidor reiniciando ou rota indisponível)
+    return {
+      generatedAt: new Date().toISOString(),
+      snapshot,
+      report: generateLocalPortfolioReport(snapshot, fearGreed),
+      reportSource: 'local'
+    };
   }
-
-  if (!response.ok || !data.report) {
-    throw new Error(
-      data.error ||
-        `Erro HTTP ${response.status} ao gerar o relatório de IA no servidor. Tente novamente.`
-    );
-  }
-
-  return {
-    generatedAt: data.generatedAt || new Date().toISOString(),
-    snapshot,
-    report: data.report
-  };
 }

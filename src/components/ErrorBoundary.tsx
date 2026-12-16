@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     if (this.state.hasError) {
       const isQuotaError = this.state.errorMessage.toLowerCase().includes('quota exceeded');
       return (
-        <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[var(--rg-surface)] text-slate-100 flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
             <h2 className="text-lg font-extrabold text-white">
               {isQuotaError ? 'Limite diário do Firebase atingido' : 'Ocorreu um erro inesperado'}

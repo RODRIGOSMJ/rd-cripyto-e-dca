@@ -68,7 +68,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ onInstalledT
           aria-modal="true"
           aria-labelledby="pwa-install-title"
         >
-          <div className="bg-[#120b0e] border border-red-950/80 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl shadow-red-950/50">
+          <div className="bg-[var(--rg-surface)] border border-red-950/80 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl shadow-red-950/50">
             <div className="h-[3px] w-full spfc-tricolor-stripe" aria-hidden="true" />
 
             <div className="p-5 space-y-4">

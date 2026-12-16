@@ -541,3 +541,4 @@ export const PriceAlertsModal: React.FC<PriceAlertsModalProps> = ({
     </div>
   );
 };
+

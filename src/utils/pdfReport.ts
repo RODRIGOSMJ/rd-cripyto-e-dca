@@ -723,3 +723,4 @@ export function downloadAiPortfolioPDF(
     return false;
   }
 }
+

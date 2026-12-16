@@ -11,7 +11,8 @@ import {
   LogOut,
   Sparkles,
   Bell,
-  Lock
+  Lock,
+  HandMetal
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { AppState, CurrencyMode } from '../types';
@@ -47,6 +48,7 @@ interface HeaderProps {
   onSelectTheme: (theme: ThemeId) => void;
   currentPlan: PlanId;
   onOpenAlerts: () => void;
+  onOpenWelcome: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -70,7 +72,8 @@ export const Header: React.FC<HeaderProps> = ({
   theme,
   onSelectTheme,
   currentPlan,
-  onOpenAlerts
+  onOpenAlerts,
+  onOpenWelcome
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cloudMenuOpen, setCloudMenuOpen] = useState(false);
@@ -407,6 +410,17 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    onOpenWelcome();
+                    setMenuOpen(false);
+                  }}
+                  className="w-full text-left px-4 py-2 hover:bg-slate-800 text-slate-200 flex items-center gap-2.5 whitespace-nowrap"
+                >
+                  <HandMetal className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <span>Boas-vindas / montar metas</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     onOpenResetModal();
                     setMenuOpen(false);
                   }}
@@ -465,3 +479,4 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+

@@ -527,3 +527,4 @@ export const ChartsRetirementView: React.FC<ChartsRetirementViewProps> = ({
     </div>
   );
 };
+

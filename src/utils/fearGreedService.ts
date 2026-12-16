@@ -433,3 +433,4 @@ export function computeRealtimeSentimentSummary(
     history: fgData.history
   };
 }
+

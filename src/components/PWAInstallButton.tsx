@@ -263,3 +263,4 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ onInstalledT
     </>
   );
 };
+

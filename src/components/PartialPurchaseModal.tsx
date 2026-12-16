@@ -546,3 +546,4 @@ export const PartialPurchaseModal: React.FC<PartialPurchaseModalProps> = ({
     </div>
   );
 };
+

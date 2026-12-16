@@ -103,3 +103,4 @@ export const ThemeMenu: React.FC<ThemeMenuProps> = ({ theme, onSelectTheme }) =>
     </div>
   );
 };
+

@@ -112,3 +112,4 @@ export function getDefaultGoals(fxRate: number = 5.85): CryptoGoal[] {
     }
   ];
 }
+

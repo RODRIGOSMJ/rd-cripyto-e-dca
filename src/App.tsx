@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClipboardList, ArrowRightLeft, Crown, PieChart, Plus, TrendingUp } from 'lucide-react';
+import { ClipboardList, ArrowRightLeft, Crown, History, PieChart, Plus, TrendingUp } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleProvider } from './firebase';
 import {
@@ -58,6 +58,8 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { AiReportModal } from './components/AiReportModal';
 import { PlansModal } from './components/PlansModal';
 import { PriceAlertsModal } from './components/PriceAlertsModal';
+import { HistoryView } from './components/HistoryView';
+import { WelcomeModal, WelcomeSelection } from './components/WelcomeModal';
 import {
   PriceAlert,
   TriggeredAlertRecord,
@@ -80,6 +82,40 @@ import {
   saveCurrentPlan
 } from './config/plans';
 import { ThemeId, loadTheme, saveTheme } from './config/themes';
+
+const WELCOME_SEEN_KEY = 'rg-welcome-v1';
+
+/** Preços-alvo de aposentadoria sugeridos ao criar metas pelas boas-vindas (editáveis depois). */
+const WELCOME_RETIREMENT_PRICES: Record<string, number> = {
+  BTC: 140000,
+  ETH: 7000,
+  SOL: 260,
+  BNB: 1678.86,
+  XRP: 3,
+  POL: 0.3,
+  DOGE: 0.3,
+  ALGO: 1
+};
+
+/**
+ * Usuário novo = metas de exemplo ainda intactas (POL/BNB padrão, sem compras).
+ * Quem já tem metas próprias/compras nunca é bloqueado pelas boas-vindas.
+ */
+function isPristineDefaultGoals(goals: CryptoGoal[]): boolean {
+  if (goals.length === 0) return true;
+  const defaults = getDefaultGoals();
+  return goals.every((goal) => {
+    const standard = defaults.find((item) => item.symbol === goal.symbol);
+    if (!standard) return false;
+    if (goal.initialBalance !== standard.initialBalance) return false;
+    if (goal.targetAmount !== standard.targetAmount) return false;
+    return goal.monthlyRecords.every(
+      (record) =>
+        !(Number(record.boughtQty) > 0) &&
+        !(Array.isArray(record.entries) && record.entries.some((entry) => Number(entry.qty) > 0))
+    );
+  });
+}
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
@@ -118,6 +154,16 @@ export default function App() {
   priceAlertsRef.current = priceAlerts;
   const [plansOpen, setPlansOpen] = useState(false);
   const [plansLockedReason, setPlansLockedReason] = useState<string | null>(null);
+
+  // Boas-vindas: só abre sozinha para usuário novo (metas de exemplo intactas)
+  // que ainda não viu a tela. Quem já tem metas entra direto.
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(
+    () =>
+      SafeStorage.getItem(WELCOME_SEEN_KEY) !== 'seen' && isPristineDefaultGoals(state.goals)
+  );
+  const [welcomeFirstRun, setWelcomeFirstRun] = useState<boolean>(() =>
+    isPristineDefaultGoals(state.goals)
+  );
 
   // Plano atual (simulado, sem pagamento ainda — ver src/config/plans.ts)
   const [currentPlan, setCurrentPlan] = useState<PlanId>(() => loadCurrentPlan());
@@ -205,6 +251,108 @@ export default function App() {
       saveTheme(next);
     },
     []
+  );
+
+  const markWelcomeSeen = useCallback(() => {
+    SafeStorage.setItem(WELCOME_SEEN_KEY, 'seen');
+  }, []);
+
+  const handleSkipWelcome = useCallback(() => {
+    markWelcomeSeen();
+    setWelcomeOpen(false);
+  }, [markWelcomeSeen]);
+
+  const handleOpenWelcome = useCallback(() => {
+    setWelcomeFirstRun(isPristineDefaultGoals(stateRef.current.goals));
+    setWelcomeOpen(true);
+  }, []);
+
+  /**
+   * Cria as metas escolhidas nas boas-vindas.
+   * Primeiro uso: substitui as metas de exemplo intactas.
+   * Quem já tem metas: só adiciona moedas novas, sem apagar nada,
+   * respeitando o limite do plano.
+   */
+  const handleCompleteWelcome = useCallback(
+    (selections: WelcomeSelection[]) => {
+      const prev = stateRef.current;
+      const pristine = isPristineDefaultGoals(prev.goals);
+      const existingSymbols = pristine ? [] : prev.goals.map((goal) => goal.symbol);
+      const fresh = selections.filter(
+        (selection) =>
+          selection.targetAmount > 0 && !existingSymbols.includes(selection.symbol)
+      );
+      const baseCount = pristine ? 0 : prev.goals.length;
+      const limite = getPlanDefinition(planRef.current).limiteMetas;
+
+      if (limite !== null && baseCount + fresh.length > limite) {
+        openPlans(
+          `O plano ${getPlanDefinition(planRef.current).nome} permite até ${limite} metas. ` +
+            'Metas ilimitadas fazem parte dos planos Básico e Premium.'
+        );
+        return;
+      }
+      if (fresh.length === 0) {
+        handleSkipWelcome();
+        return;
+      }
+
+      const fx = getEffectiveUsdtBrlRate(prev);
+      const newGoals: CryptoGoal[] = fresh.flatMap((selection) => {
+        const meta = SUPPORTED_CRYPTOS.find((crypto) => crypto.symbol === selection.symbol);
+        if (!meta) return [];
+        return [
+          {
+            id: `${meta.symbol}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            symbol: meta.symbol,
+            name: meta.name,
+            binancePair: meta.binancePair,
+            fallbackPair: meta.fallbackPair,
+            coingeckoId: meta.coingeckoId,
+            color: meta.color,
+            initialBalance: 0,
+            targetAmount: selection.targetAmount,
+            monthsCount: selection.monthsCount,
+            retirementTargetPriceUSD: WELCOME_RETIREMENT_PRICES[meta.symbol] || 0,
+            monthlyRecords: Array.from({ length: selection.monthsCount }, (_, i) => ({
+              month: i + 1,
+              label: getFutureMonthLabel(i),
+              boughtQty: 0,
+              pricePaidUSD: 0,
+              fxRateBRL: fx
+            }))
+          }
+        ];
+      });
+
+      updateAndPersist((current) => {
+        const stillPristine = isPristineDefaultGoals(current.goals);
+        const goals = stillPristine ? newGoals : [...current.goals, ...newGoals];
+        return {
+          ...current,
+          goals,
+          selectedGoalId: newGoals[0]?.id || current.selectedGoalId,
+          mainTab: 'DCA',
+          converter: {
+            ...current.converter,
+            targetGoalId: newGoals[0]?.id || current.converter.targetGoalId,
+            targetSymbol: newGoals[0]?.symbol || current.converter.targetSymbol
+          }
+        };
+      });
+
+      markWelcomeSeen();
+      setWelcomeOpen(false);
+      showToast(
+        `${newGoals.length} ${newGoals.length === 1 ? 'meta criada' : 'metas criadas'}! ` +
+          'Agora é só registrar seus aportes mês a mês no Planejador DCA.',
+        'success'
+      );
+    },
+    // updateAndPersist é declarado mais abaixo neste componente; a referência
+    // dentro do callback só é resolvida quando ele é chamado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [handleSkipWelcome, markWelcomeSeen, openPlans, showToast]
   );
 
   const notifyCloudError = useCallback(
@@ -1554,6 +1702,12 @@ export default function App() {
       label: 'Simulador & Aposentadoria',
       badge: null,
       icon: <TrendingUp className="w-4 h-4" />
+    },
+    {
+      id: 'HISTORY',
+      label: 'Histórico & Evolução',
+      badge: null,
+      icon: <History className="w-4 h-4" />
     }
   ];
 
@@ -1584,6 +1738,7 @@ export default function App() {
         onSelectTheme={handleSelectTheme}
         currentPlan={currentPlan}
         onOpenAlerts={handleOpenAlerts}
+        onOpenWelcome={handleOpenWelcome}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
@@ -1708,6 +1863,8 @@ export default function App() {
               onUpdateRetirementPrice={handleUpdateRetirementPrice}
             />
           )}
+
+          {state.mainTab === 'HISTORY' && <HistoryView state={state} />}
         </div>
       </main>
 
@@ -1772,6 +1929,21 @@ export default function App() {
         </button>
       </footer>
 
+      <WelcomeModal
+        isOpen={welcomeOpen}
+        isFirstRun={welcomeFirstRun}
+        existingSymbols={
+          welcomeFirstRun ? [] : state.goals.map((goal) => goal.symbol)
+        }
+        existingGoalsCount={welcomeFirstRun ? 0 : state.goals.length}
+        currentPlan={currentPlan}
+        pricesUSD={state.pricesUSD}
+        fxRate={fxRate}
+        onSkip={handleSkipWelcome}
+        onComplete={handleCompleteWelcome}
+        onOpenPlans={() => openPlans()}
+      />
+
       <PlansModal
         isOpen={plansOpen}
         onClose={() => setPlansOpen(false)}
@@ -1786,3 +1958,4 @@ export default function App() {
     </div>
   );
 }
+

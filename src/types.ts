@@ -1,5 +1,5 @@
 export type CurrencyMode = 'USDT' | 'HYBRID' | 'BRL';
-export type MainTab = 'DCA' | 'ALLOCATION' | 'CONVERTER' | 'CHARTS';
+export type MainTab = 'DCA' | 'ALLOCATION' | 'CONVERTER' | 'CHARTS' | 'HISTORY';
 export type ConverterDirection = 'BRL_TO_USDT' | 'USDT_TO_BRL';
 
 export interface CryptoAsset {
@@ -175,3 +175,4 @@ export interface ToastMessage {
   message: string;
   type: 'success' | 'error' | 'info';
 }
+

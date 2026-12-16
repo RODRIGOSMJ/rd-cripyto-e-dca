@@ -325,3 +325,4 @@ export const CryptoLogo: React.FC<CryptoLogoProps> = ({
     </svg>
   );
 };
+

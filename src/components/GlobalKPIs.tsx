@@ -214,3 +214,4 @@ export const GlobalKPIs: React.FC<GlobalKPIsProps> = ({ state, onUpdateRetiremen
     </section>
   );
 };
+

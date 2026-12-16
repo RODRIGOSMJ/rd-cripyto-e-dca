@@ -85,3 +85,4 @@ export function saveTheme(theme: ThemeId): void {
   }
   applyTheme(theme);
 }
+

@@ -271,3 +271,4 @@ export function generateLocalPortfolioReport(
       'podem perder valor; projeções de ciclo não garantem retorno futuro.'
   };
 }
+

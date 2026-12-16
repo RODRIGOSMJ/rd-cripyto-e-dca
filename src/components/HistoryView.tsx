@@ -401,4 +401,3 @@ function EvolutionChart({ months, fxRate }: { months: MonthHistory[]; fxRate: nu
     </figure>
   );
 }
-

@@ -403,4 +403,3 @@ export const AiReportModal: React.FC<AiReportModalProps> = ({
     </div>
   );
 };
-

@@ -547,4 +547,3 @@ export const PortfolioAllocationView: React.FC<PortfolioAllocationViewProps> = (
     </section>
   );
 };
-

@@ -1203,4 +1203,3 @@ export const DcaPlannerView: React.FC<DcaPlannerViewProps> = ({
     </div>
   );
 };
-

@@ -55,4 +55,3 @@ export const DualMoney: React.FC<DualMoneyProps> = ({
     </>
   );
 };
-

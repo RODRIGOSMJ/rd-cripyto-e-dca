@@ -180,4 +180,3 @@ export function fireBrowserNotification(title: string, body: string): boolean {
     return false;
   }
 }
-

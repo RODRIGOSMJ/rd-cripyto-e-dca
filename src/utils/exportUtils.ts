@@ -74,4 +74,3 @@ export function downloadCSVReport(state: AppState): boolean {
     return false;
   }
 }
-

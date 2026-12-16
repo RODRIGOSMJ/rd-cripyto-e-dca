@@ -518,4 +518,3 @@ export const FearGreedThermometer: React.FC<FearGreedThermometerProps> = ({
     </section>
   );
 };
-

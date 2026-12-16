@@ -94,4 +94,3 @@ export const NumericInput: React.FC<NumericInputProps> = ({
   );
 };
 
-

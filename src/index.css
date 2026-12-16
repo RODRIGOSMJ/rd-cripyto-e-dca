@@ -332,4 +332,3 @@ button:not(:disabled):active {
 /* O letreiro continua se movendo mesmo com "reduzir movimento" ligado no
    aparelho: foi pedido explícito do dono do app (ele não via movimento
    nenhum). As demais animações do app seguem respeitando a preferência. */
-

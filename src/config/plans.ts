@@ -161,4 +161,3 @@ export function saveCurrentPlan(plan: PlanId): void {
     // localStorage indisponível: o plano simulado vale só nesta sessão.
   }
 }
-

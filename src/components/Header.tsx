@@ -422,15 +422,17 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Ticker Compacto com Logos Oficiais */}
-      <div className="bg-[var(--rg-surface)]/85 border-t border-red-950/50 py-1.5 px-4 sm:px-6 overflow-x-auto">
-        <div className="max-w-7xl mx-auto flex items-center gap-2 text-[11px] whitespace-nowrap">
-          {tickerAssets.map((asset) => {
+      <div className="rg-ticker bg-[var(--rg-surface)]/85 border-t border-red-950/50 py-1.5 overflow-hidden">
+        <div className="rg-ticker-track flex items-center gap-2 text-[11px] whitespace-nowrap w-max">
+          {[...tickerAssets, ...tickerAssets].map((asset, idx) => {
             const pUSD = Number(state.pricesUSD[asset.symbol]) || 0;
             const hasGoal = state.goals.some((g) => g.symbol === asset.symbol);
             return (
               <button
-                key={asset.symbol}
+                key={`${asset.symbol}-${idx}`}
                 type="button"
+                aria-hidden={idx >= tickerAssets.length || undefined}
+                tabIndex={idx >= tickerAssets.length ? -1 : undefined}
                 onClick={() => onTickerClick(asset.symbol)}
                 title={`${asset.name} (${asset.symbol})`}
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md transition-colors shrink-0 whitespace-nowrap ${

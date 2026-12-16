@@ -20,9 +20,24 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
   registerSW({
     immediate: true,
+    onNeedRefresh() {
+      // Nova versão publicada: troca o service worker na hora; o
+      // 'controllerchange' acima recarrega a página com o código novo.
+      navigator.serviceWorker.getRegistration()
+        .then((reg) => reg?.waiting?.postMessage({ type: 'SKIP_WAITING' }))
+        .catch(() => {});
+    },
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;
-      registration.update().catch(() => {});
+      const checkForUpdate = () => registration.update().catch(() => {});
+      checkForUpdate();
+      // Não deixa o PWA preso numa versão antiga: procura atualização
+      // a cada minuto e sempre que o app volta para a tela.
+      window.setInterval(checkForUpdate, 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdate();
+      });
+      window.addEventListener('focus', checkForUpdate);
     },
     onRegisterError(err) {
       console.warn('PWA Service Worker registration skipped:', err);

@@ -307,3 +307,28 @@ button:not(:disabled):active {
     transform: none;
   }
 }
+
+/* Letreiro de cotações: passa sozinho em loop infinito, velocidade ágil
+   (volta completa em 12s, pedido do Rodrigo em 2026-12-16). */
+@keyframes rg-ticker-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.rg-ticker .rg-ticker-track {
+  animation-name: rg-ticker-scroll;
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+  padding-right: 0.5rem;
+  will-change: transform;
+}
+/* Sem pausa no hover nem no foco: no computador o mouse costuma ficar sobre
+   a barra e, ao clicar numa moeda, o foco ficava dentro do letreiro —
+   nos dois casos ele parecia parado. Pausa só enquanto toca/segura. */
+.rg-ticker:active .rg-ticker-track {
+  animation-play-state: paused;
+}
+/* O letreiro continua se movendo mesmo com "reduzir movimento" ligado no
+   aparelho: foi pedido explícito do dono do app (ele não via movimento
+   nenhum). As demais animações do app seguem respeitando a preferência. */
